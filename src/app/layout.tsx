@@ -1,8 +1,19 @@
-export const metadata = {
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
   title: "OTCMS – Pharmacy Management",
   description: "Pharmacy Management System",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer />
+        <script src="/app.js" defer />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }
