@@ -142,11 +142,15 @@ async function updateBadges() {
   try {
     const products = await getData('products');
     const lowStock = products.filter(p => p.qty <= p.min_stock).length;
+    const soldOut = products.filter(p => p.qty <= 0).length;
     const expiryAlerts = products.filter(p => daysUntil(p.expiry_date) <= 90 && daysUntil(p.expiry_date) >= 0).length;
     const lb = document.getElementById('low-stock-badge');
     const eb = document.getElementById('expiry-badge');
-    if (lb) { lb.textContent = lowStock; lb.style.display = lowStock ? '' : 'none'; }
+    if (lb) { lb.textContent = soldOut ? `${lowStock} (${soldOut} out)` : lowStock; lb.style.display = lowStock ? '' : 'none'; }
     if (eb) { eb.textContent = expiryAlerts; eb.style.display = expiryAlerts ? '' : 'none'; }
+    // Refresh dashboard if currently visible
+    const activeView = document.querySelector('.nav-item.active')?.dataset.view;
+    if (activeView === 'dashboard') renderDashboard();
   } catch (e) { }
 }
 
@@ -364,6 +368,7 @@ async function completeSale() {
     notify('Sale ' + receiptNo + ' — ' + fmt(total), 'success');
     showReceiptModal(saved);
     await renderPOSProducts('');
+    updateBadges();
   } catch (e) { notify(e.message, 'danger'); }
   btn.textContent = '✓ Complete Sale'; btn.disabled = false;
 }
