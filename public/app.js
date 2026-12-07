@@ -215,32 +215,120 @@ async function renderDashboard() {
 async function renderPOS() {
   setContent(`<div class="pos-layout">
     <div class="pos-products">
-      <div class="search-bar"><input type="text" id="pos-search" placeholder="Search by name or barcode..."></div>
-      <div class="pills" id="cat-pills"></div>
-      <div id="pos-product-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px"></div>
+      <div style="position:relative">
+        <input type="text" id="pos-search" placeholder="🔍 Search medicine by name or barcode..." style="width:100%;padding:12px 16px;border:2px solid var(--primary);border-radius:10px;font-size:15px;outline:none;box-sizing:border-box">
+        <div id="pos-suggestions" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--white);border:1.5px solid var(--border);border-radius:0 0 10px 10px;z-index:200;max-height:300px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.12)"></div>
+      </div>
+      <div class="pills" id="cat-pills" style="margin-top:10px"></div>
+      <div id="pos-product-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px"></div>
     </div>
     <div class="pos-cart">
-      <div class="pos-cart-header">🛒 Cart <span id="cart-count" style="color:var(--text-muted);font-weight:400;font-size:12px"></span></div>
-      <div class="pos-cart-items" id="cart-items"><div class="empty-state" style="padding:24px"><div class="icon">🛒</div><p>Cart is empty</p></div></div>
+      <div class="pos-cart-header"><i data-lucide="shopping-cart" style="width:16px;height:16px;vertical-align:middle;margin-right:6px"></i>Cart <span id="cart-count" style="color:var(--text-muted);font-weight:400;font-size:12px"></span></div>
+      <div class="pos-cart-items" id="cart-items"><div class="empty-state" style="padding:24px"><p>Cart is empty</p></div></div>
       <div class="pos-cart-footer">
-        <div class="form-group" style="margin-bottom:8px"><label style="font-size:11px">Discount (GHS)</label><input type="number" id="cart-discount" value="0" min="0" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;width:100%" ${!can('give_discount') ? 'disabled' : ''}></div>
+        <div class="form-group" style="margin-bottom:8px"><label style="font-size:11px">Discount (GHS)</label><input type="number" id="cart-discount" value="0" min="0" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;width:100%;box-sizing:border-box" ${!can('give_discount') ? 'disabled' : ''}></div>
         <div class="total-line"><span>Subtotal</span><span id="cart-subtotal">GHS 0.00</span></div>
         <div class="total-line"><span>Discount</span><span id="cart-disc-line">- GHS 0.00</span></div>
         <div class="total-line grand"><span>TOTAL</span><span id="cart-total">GHS 0.00</span></div>
-        <div class="form-group" style="margin:12px 0 8px"><label style="font-size:11px">Payment</label><select id="cart-payment" style="width:100%;padding:8px;border:1.5px solid var(--border);border-radius:6px"><option value="cash">💵 Cash</option><option value="momo">📱 Mobile Money</option><option value="credit">📋 Credit</option></select></div>
-        <button class="btn btn-primary btn-block" id="complete-sale-btn">✓ Complete Sale</button>
-        <button class="btn btn-secondary btn-block btn-sm" id="clear-cart-btn" style="margin-top:6px">Clear Cart</button>
+        <div class="form-group" style="margin:12px 0 8px"><label style="font-size:11px">Payment</label><select id="cart-payment" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:6px;font-size:14px"><option value="cash">💵 Cash</option><option value="momo">📱 Mobile Money</option><option value="credit">📋 Credit</option></select></div>
+        <button class="btn btn-primary btn-block" id="complete-sale-btn" style="padding:14px;font-size:16px;font-weight:700">✓ Complete Sale</button>
+        <button class="btn btn-secondary btn-block btn-sm" id="clear-cart-btn" style="margin-top:8px">Clear Cart</button>
       </div>
     </div>
   </div>`);
 
-  document.getElementById('pos-search').addEventListener('input', e => renderPOSProducts(e.target.value));
-  document.getElementById('pos-search').addEventListener('keydown', e => { if (e.key === 'Enter') scanBarcode(e.target.value); });
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+  const searchEl = document.getElementById('pos-search');
+  searchEl.addEventListener('input', e => { renderPOSSuggestions(e.target.value); renderPOSProducts(e.target.value); });
+  searchEl.addEventListener('keydown', e => { if (e.key === 'Enter') scanBarcode(e.target.value); if (e.key === 'Escape') hideSuggestions(); });
+  searchEl.addEventListener('focus', e => { if (e.target.value) renderPOSSuggestions(e.target.value); });
+  document.addEventListener('click', e => { if (!e.target.closest('#pos-suggestions') && e.target.id !== 'pos-search') hideSuggestions(); });
   document.getElementById('complete-sale-btn').addEventListener('click', completeSale);
   document.getElementById('clear-cart-btn').addEventListener('click', clearCart);
   document.getElementById('cart-discount').addEventListener('input', updateCartTotals);
   await renderPOSProducts('');
   renderPOSCategories();
+}
+
+function hideSuggestions() {
+  const s = document.getElementById('pos-suggestions'); if (s) s.style.display = 'none';
+}
+
+async function renderPOSSuggestions(q) {
+  const sugEl = document.getElementById('pos-suggestions');
+  if (!sugEl || !q || q.length < 1) { hideSuggestions(); return; }
+  const products = await getData('products');
+  const matches = products.filter(p => !p.qty <= 0 && (
+    p.name.toLowerCase().includes(q.toLowerCase()) ||
+    (p.generic || '').toLowerCase().includes(q.toLowerCase()) ||
+    p.barcode.includes(q)
+  )).slice(0, 8);
+  if (!matches.length) { hideSuggestions(); return; }
+  sugEl.style.display = 'block';
+  sugEl.innerHTML = matches.map(p => {
+    const oos = p.qty <= 0;
+    const lowStock = p.qty <= p.min_stock && p.qty > 0;
+    return `<div class="pos-suggestion" data-pid="${p.id}" style="padding:12px 16px;cursor:${oos ? 'not-allowed' : 'pointer'};opacity:${oos ? .5 : 1};border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:600;font-size:14px">${p.name}</div>
+        <div style="font-size:11px;color:var(--text-muted)">${p.category} · ${p.dosage}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700;color:var(--primary)">${fmt(p.selling_price)}</div>
+        <div style="font-size:11px;color:${oos ? 'var(--danger)' : lowStock ? 'var(--warning)' : 'var(--text-muted)'}">${oos ? 'Out of stock' : 'Stock: ' + p.qty}</div>
+      </div>
+    </div>`;
+  }).join('');
+  sugEl.querySelectorAll('.pos-suggestion').forEach(el => el.addEventListener('click', async () => {
+    const p = (await getData('products')).find(x => x.id === parseInt(el.dataset.pid));
+    if (!p || p.qty <= 0) return;
+    hideSuggestions();
+    document.getElementById('pos-search').value = '';
+    renderPOSProducts('');
+    openAddToCartModal(p);
+  }));
+}
+
+function openAddToCartModal(p) {
+  const lowStock = p.qty <= p.min_stock;
+  openModal(p.name, `
+    <div style="text-align:center;padding:8px 0 16px">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">${p.category} · ${p.dosage}</div>
+      <div style="font-size:28px;font-weight:800;color:var(--primary);margin:8px 0">${fmt(p.selling_price)}</div>
+      ${lowStock ? `<div style="font-size:12px;color:var(--warning);margin-bottom:8px">⚠️ Low stock — only ${p.qty} left</div>` : `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Available: ${p.qty}</div>`}
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0">
+      <button id="atc-minus" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--primary);background:transparent;color:var(--primary);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
+      <input id="atc-qty" type="number" value="1" min="1" max="${p.qty}" style="width:70px;text-align:center;font-size:24px;font-weight:700;padding:8px;border:2px solid var(--border);border-radius:8px">
+      <button id="atc-plus" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--primary);background:var(--primary);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
+    </div>
+    <div id="atc-subtotal" style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:8px">Subtotal: ${fmt(p.selling_price)}</div>`,
+    `<button class="btn btn-secondary" id="atc-cancel">Cancel</button>
+     <button class="btn btn-primary" id="atc-add" style="min-width:120px">Add to Cart</button>`
+  );
+  const qtyEl = () => document.getElementById('atc-qty');
+  const updateSub = () => { const q = parseInt(qtyEl().value)||1; document.getElementById('atc-subtotal').textContent = 'Subtotal: ' + fmt(q * p.selling_price); };
+  document.getElementById('atc-minus').addEventListener('click', () => { qtyEl().value = Math.max(1, (parseInt(qtyEl().value)||1) - 1); updateSub(); });
+  document.getElementById('atc-plus').addEventListener('click', () => { qtyEl().value = Math.min(p.qty, (parseInt(qtyEl().value)||1) + 1); updateSub(); });
+  document.getElementById('atc-qty').addEventListener('input', updateSub);
+  document.getElementById('atc-cancel').addEventListener('click', closeModal);
+  document.getElementById('atc-add').addEventListener('click', () => {
+    const qty = Math.max(1, Math.min(parseInt(qtyEl().value)||1, p.qty));
+    addToCartQty(p, qty);
+    closeModal();
+    notify(`${p.name} ×${qty} added`, 'success');
+  });
+}
+
+function addToCartQty(product, qty) {
+  const existing = cart.find(i => i.product_id === product.id);
+  if (existing) {
+    const newQty = Math.min(existing.qty + qty, product.qty);
+    existing.qty = newQty; existing.subtotal = newQty * existing.unit_price;
+  } else {
+    cart.push({ product_id: product.id, name: product.name, qty, unit_price: product.selling_price, subtotal: qty * product.selling_price });
+  }
+  renderCartItems(); updateCartTotals();
 }
 
 async function renderPOSCategories() {
@@ -287,7 +375,7 @@ async function renderPOSProducts(q) {
     card.addEventListener('click', async () => {
       const p = (await getData('products')).find(x => x.id === parseInt(card.dataset.pid));
       if (!p || daysUntil(p.expiry_date) < 0 || p.qty <= 0) return;
-      addToCart(p);
+      openAddToCartModal(p);
     });
   });
 }

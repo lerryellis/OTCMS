@@ -135,7 +135,11 @@ tr:hover td{background:var(--primary-light)}
 @media(max-width:768px){
   .sidebar{transform:translateX(-100%);transition:.3s}
   .main{margin-left:0}
-  .pos-layout{grid-template-columns:1fr}
+  .pos-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}
+  .pos-products{max-height:50vh;overflow-y:auto}
+  .pos-cart{max-height:50vh;position:sticky;bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.1)}
   .grid-2,.grid-3{grid-template-columns:1fr}
   .stats-grid{grid-template-columns:1fr 1fr}
+  #pos-product-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr)) !important}
+  .modal{width:95vw;max-width:400px;margin:auto}
 }
