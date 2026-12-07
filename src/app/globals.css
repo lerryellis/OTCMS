@@ -34,6 +34,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;transition:.15s;font-size:13px;border-left:3px solid transparent}
 .nav-item:hover{background:rgba(255,255,255,.1)}
 .nav-item.active{background:rgba(255,255,255,.15);border-left-color:var(--accent)}
+.sidebar-logo{width:140px;height:auto;display:block;margin:0 auto 4px;filter:brightness(1.1)}
 .nav-item .icon{font-size:16px;width:20px;text-align:center;display:flex;align-items:center;justify-content:center}
 .nav-item .icon svg{width:16px;height:16px;stroke-width:1.75}
 .sidebar-header h2 .brand-icon{width:22px;height:22px;stroke-width:2;vertical-align:middle;margin-right:6px}

@@ -33,7 +33,7 @@ export default function Home() {
       <div id="app">
         <div className="sidebar" id="sidebar">
           <div className="sidebar-header">
-            <h2><i data-lucide="pill" className="brand-icon"></i> OverMed</h2>
+            <img src="/logo.png" alt="OverMed Pharmacy" className="sidebar-logo" />
             <p id="sidebar-date"></p>
           </div>
           <nav className="sidebar-nav">

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OTCMS – Pharmacy Management",
-  description: "Pharmacy Management System",
+  title: "OverMed Pharmacy",
+  description: "OverMed Pharmacy Management System",
+  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
