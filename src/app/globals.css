@@ -132,8 +132,14 @@ tr:hover td{background:var(--primary-light)}
 #loading{position:fixed;inset:0;background:var(--primary-dark);display:flex;align-items:center;justify-content:center;z-index:2000;color:#fff;font-size:18px;flex-direction:column;gap:12px}
 .spinner{width:40px;height:40px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.sidebar-toggle-btn{display:none;background:none;border:none;cursor:pointer;padding:4px;color:var(--text)}
+.sidebar-toggle-btn svg{width:22px;height:22px}
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99}
+#sidebar-overlay.open{display:block}
 @media(max-width:768px){
-  .sidebar{transform:translateX(-100%);transition:.3s}
+  .sidebar-toggle-btn{display:flex;align-items:center}
+  .sidebar{transform:translateX(-100%);transition:.3s;z-index:100}
+  .sidebar.open{transform:translateX(0)}
   .main{margin-left:0}
   .pos-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}
   .pos-products{max-height:50vh;overflow-y:auto}

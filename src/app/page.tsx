@@ -29,6 +29,9 @@ export default function Home() {
         </div>
       </div>
 
+      {/* SIDEBAR OVERLAY (mobile) */}
+      <div id="sidebar-overlay"></div>
+
       {/* APP */}
       <div id="app">
         <div className="sidebar" id="sidebar">
@@ -67,7 +70,12 @@ export default function Home() {
         </div>
         <div className="main">
           <div className="topbar">
-            <h1 id="page-title">Dashboard</h1>
+            <div style={{display:"flex",alignItems:"center",gap:"12px"}}>
+              <button id="sidebar-toggle" className="sidebar-toggle-btn" aria-label="Menu">
+                <i data-lucide="menu"></i>
+              </button>
+              <h1 id="page-title">Dashboard</h1>
+            </div>
             <div className="topbar-actions" id="topbar-actions"></div>
           </div>
           <div className="content" id="content">

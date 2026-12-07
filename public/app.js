@@ -946,6 +946,22 @@ function closeModal() { document.getElementById('modal').classList.remove('open'
 document.getElementById('modal-close-btn').addEventListener('click', closeModal);
 document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
 
+// ── SIDEBAR TOGGLE (mobile) ───────────────────────────────────
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+document.getElementById('sidebar-toggle')?.addEventListener('click', openSidebar);
+document.getElementById('sidebar-overlay')?.addEventListener('click', closeSidebar);
+// Close sidebar when a nav item is tapped on mobile
+document.querySelectorAll('.nav-item').forEach(el => el.addEventListener('click', () => {
+  if (window.innerWidth <= 768) closeSidebar();
+}));
+
 // ── INIT ──────────────────────────────────────────────────────
 if (typeof lucide !== 'undefined') lucide.createIcons();
 
