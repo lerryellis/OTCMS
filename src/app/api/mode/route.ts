@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { connection } from "next/server";
 import { isDemoMode } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
+  await connection();
   return NextResponse.json({ demo: isDemoMode() });
 }
