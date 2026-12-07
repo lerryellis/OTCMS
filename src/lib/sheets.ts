@@ -4,20 +4,12 @@ import { JWT } from "google-auth-library";
 const SPREADSHEET_ID = process.env.GOOGLE_SHEET_ID!;
 
 function getAuth() {
-  const client_email = process.env.GOOGLE_CLIENT_EMAIL;
-  const raw_key = process.env.GOOGLE_PRIVATE_KEY || "";
-  if (!client_email || !raw_key) throw new Error("GOOGLE_CLIENT_EMAIL or GOOGLE_PRIVATE_KEY is not set");
-
-  // Normalize all possible newline encodings Vercel may produce
-  const private_key = raw_key
-    .replace(/\\\\n/g, "\n")  // double-escaped \\n (copied from raw JSON)
-    .replace(/\\n/g, "\n")    // single-escaped \n
-    .replace(/\r\n/g, "\n")   // Windows line endings
-    .replace(/\r/g, "\n");    // old Mac line endings
-
+  const b64 = process.env.GOOGLE_SERVICE_ACCOUNT_B64;
+  if (!b64) throw new Error("GOOGLE_SERVICE_ACCOUNT_B64 is not set");
+  const creds = JSON.parse(Buffer.from(b64, "base64").toString("utf-8"));
   return new JWT({
-    email: client_email,
-    key: private_key,
+    email: creds.client_email,
+    key: creds.private_key,
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],
   });
 }

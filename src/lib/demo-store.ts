@@ -67,5 +67,5 @@ export function demoAppend(key: string, row: unknown) {
 }
 
 export function isDemoMode(): boolean {
-  return !process.env.GOOGLE_CLIENT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY || !process.env.GOOGLE_SHEET_ID;
+  return !process.env.GOOGLE_SERVICE_ACCOUNT_B64 || !process.env.GOOGLE_SHEET_ID;
 }
