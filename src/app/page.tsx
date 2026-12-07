@@ -33,26 +33,26 @@ export default function Home() {
       <div id="app">
         <div className="sidebar" id="sidebar">
           <div className="sidebar-header">
-            <h2>💊 OTCMS</h2>
+            <h2><i data-lucide="pill" className="brand-icon"></i> OverMed</h2>
             <p id="sidebar-date"></p>
           </div>
           <nav className="sidebar-nav">
             <div className="nav-section">Main</div>
-            <div className="nav-item active" data-view="dashboard"><span className="icon">📊</span>Dashboard</div>
-            <div className="nav-item" data-view="pos"><span className="icon">🛒</span>Point of Sale</div>
+            <div className="nav-item active" data-view="dashboard"><span className="icon"><i data-lucide="layout-dashboard"></i></span>Dashboard</div>
+            <div className="nav-item" data-view="pos"><span className="icon"><i data-lucide="scan-barcode"></i></span>Point of Sale</div>
             <div className="nav-section">Inventory</div>
-            <div className="nav-item" data-view="inventory"><span className="icon">📦</span>Medicines<span className="nav-badge" id="low-stock-badge" style={{display:"none"}}>0</span></div>
-            <div className="nav-item" data-view="expiry"><span className="icon">📅</span>Expiry Tracker<span className="nav-badge" id="expiry-badge" style={{display:"none"}}>0</span></div>
+            <div className="nav-item" data-view="inventory"><span className="icon"><i data-lucide="package"></i></span>Medicines<span className="nav-badge" id="low-stock-badge" style={{display:"none"}}>0</span></div>
+            <div className="nav-item" data-view="expiry"><span className="icon"><i data-lucide="calendar-clock"></i></span>Expiry Tracker<span className="nav-badge" id="expiry-badge" style={{display:"none"}}>0</span></div>
             <div className="nav-section">Finance</div>
-            <div className="nav-item" data-view="sales"><span className="icon">💰</span>Sales History</div>
-            <div className="nav-item" data-view="expenses"><span className="icon">💸</span>Expenses</div>
-            <div className="nav-item" data-view="purchases"><span className="icon">🛍️</span>Purchases</div>
-            <div className="nav-item" data-view="returns"><span className="icon">↩️</span>Returns</div>
-            <div className="nav-item" data-view="customers"><span className="icon">👥</span>Credit / Debt</div>
+            <div className="nav-item" data-view="sales"><span className="icon"><i data-lucide="receipt"></i></span>Sales History</div>
+            <div className="nav-item" data-view="expenses"><span className="icon"><i data-lucide="wallet"></i></span>Expenses</div>
+            <div className="nav-item" data-view="purchases"><span className="icon"><i data-lucide="shopping-cart"></i></span>Purchases</div>
+            <div className="nav-item" data-view="returns"><span className="icon"><i data-lucide="undo-2"></i></span>Returns</div>
+            <div className="nav-item" data-view="customers"><span className="icon"><i data-lucide="users"></i></span>Credit / Debt</div>
             <div className="nav-section">Management</div>
-            <div className="nav-item" data-view="suppliers"><span className="icon">🏭</span>Suppliers</div>
-            <div className="nav-item staff-hidden" data-view="staff"><span className="icon">👤</span>Staff</div>
-            <div className="nav-item" data-view="reports"><span className="icon">📋</span>Reports</div>
+            <div className="nav-item" data-view="suppliers"><span className="icon"><i data-lucide="truck"></i></span>Suppliers</div>
+            <div className="nav-item staff-hidden" data-view="staff"><span className="icon"><i data-lucide="user-cog"></i></span>Staff</div>
+            <div className="nav-item" data-view="reports"><span className="icon"><i data-lucide="bar-chart-2"></i></span>Reports</div>
           </nav>
           <div className="sidebar-footer">
             <div className="user-info">

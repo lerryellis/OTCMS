@@ -809,6 +809,7 @@ document.getElementById('modal-close-btn').addEventListener('click', closeModal)
 document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
 
 // ── INIT ──────────────────────────────────────────────────────
+if (typeof lucide !== 'undefined') lucide.createIcons();
 document.getElementById('sidebar-date').textContent = new Date().toLocaleDateString('en', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
 document.getElementById('loading').style.display = 'none';
 
