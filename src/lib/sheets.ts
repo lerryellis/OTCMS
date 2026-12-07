@@ -3,15 +3,11 @@ import { google } from "googleapis";
 const SPREADSHEET_ID = process.env.GOOGLE_SHEET_ID!;
 
 function getAuth() {
-  const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  if (!raw) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is not set");
-  const credentials = JSON.parse(raw);
-  // Vercel sometimes escapes the newlines in private_key — fix them
-  if (credentials.private_key) {
-    credentials.private_key = credentials.private_key.replace(/\\n/g, "\n");
-  }
+  const client_email = process.env.GOOGLE_CLIENT_EMAIL;
+  const private_key = (process.env.GOOGLE_PRIVATE_KEY || "").replace(/\\n/g, "\n");
+  if (!client_email || !private_key) throw new Error("GOOGLE_CLIENT_EMAIL or GOOGLE_PRIVATE_KEY is not set");
   return new google.auth.GoogleAuth({
-    credentials,
+    credentials: { client_email, private_key },
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],
   });
 }
