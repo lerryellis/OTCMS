@@ -15,7 +15,7 @@ export default function Home() {
       <div id="login-screen">
         <div className="login-box">
           <div className="login-logo">
-            <h1>💊 OTCMS</h1>
+            <img src="/logo.png" alt="OverMed Pharmacy" style={{width:"200px",height:"auto",marginBottom:"8px"}} />
             <p>Pharmacy Management System</p>
           </div>
           <div id="login-error" className="alert alert-danger" style={{display:"none"}}></div>
