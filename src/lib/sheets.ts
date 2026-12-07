@@ -1,20 +1,29 @@
 import { google } from "googleapis";
+import { JWT } from "google-auth-library";
 
 const SPREADSHEET_ID = process.env.GOOGLE_SHEET_ID!;
 
 function getAuth() {
   const client_email = process.env.GOOGLE_CLIENT_EMAIL;
-  const private_key = (process.env.GOOGLE_PRIVATE_KEY || "").replace(/\\n/g, "\n");
-  if (!client_email || !private_key) throw new Error("GOOGLE_CLIENT_EMAIL or GOOGLE_PRIVATE_KEY is not set");
-  return new google.auth.GoogleAuth({
-    credentials: { client_email, private_key },
+  const raw_key = process.env.GOOGLE_PRIVATE_KEY || "";
+  if (!client_email || !raw_key) throw new Error("GOOGLE_CLIENT_EMAIL or GOOGLE_PRIVATE_KEY is not set");
+
+  // Normalize all possible newline encodings Vercel may produce
+  const private_key = raw_key
+    .replace(/\\\\n/g, "\n")  // double-escaped \\n (copied from raw JSON)
+    .replace(/\\n/g, "\n")    // single-escaped \n
+    .replace(/\r\n/g, "\n")   // Windows line endings
+    .replace(/\r/g, "\n");    // old Mac line endings
+
+  return new JWT({
+    email: client_email,
+    key: private_key,
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],
   });
 }
 
 export async function getSheets() {
-  const auth = getAuth();
-  return google.sheets({ version: "v4", auth });
+  return google.sheets({ version: "v4", auth: getAuth() });
 }
 
 export async function readSheet(sheetName: string): Promise<string[][]> {
