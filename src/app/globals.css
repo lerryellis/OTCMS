@@ -6,7 +6,7 @@
   --bg:#f7fafc;--white:#fff;--sidebar-w:240px;
 }
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-#login-screen{position:fixed;inset:0;background-image:url('https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=1600&q=80');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;z-index:1000}
+#login-screen{position:fixed;inset:0;background-image:url('/bgimage.jpg');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;z-index:1000}
 #login-screen::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:0}
 #login-screen .login-box{position:relative;z-index:1}
 .login-box{background:var(--white);border-radius:16px;padding:40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3)}

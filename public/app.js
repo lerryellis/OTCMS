@@ -53,6 +53,16 @@ document.getElementById('login-btn').addEventListener('click', doLogin);
 document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 document.getElementById('logout-btn').addEventListener('click', doLogout);
 
+function applyUser(user) {
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('user-name').textContent = user.name;
+  document.getElementById('user-role').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+  document.getElementById('user-avatar').textContent = user.name.charAt(0).toUpperCase();
+  if (user.role === 'staff') document.querySelectorAll('.staff-hidden').forEach(el => el.style.display = 'none');
+}
+
 async function doLogin() {
   const username = document.getElementById('login-user').value.trim();
   const password = document.getElementById('login-pass').value.trim();
@@ -63,13 +73,8 @@ async function doLogin() {
   btn.disabled = true;
   try {
     const { user } = await api('/api/login', 'POST', { username, password });
-    currentUser = user;
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    document.getElementById('user-name').textContent = user.name;
-    document.getElementById('user-role').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
-    document.getElementById('user-avatar').textContent = user.name.charAt(0).toUpperCase();
-    if (user.role === 'staff') document.querySelectorAll('.staff-hidden').forEach(el => el.style.display = 'none');
+    localStorage.setItem('otcms_session', JSON.stringify(user));
+    applyUser(user);
     showView('dashboard');
     notify('Welcome back, ' + user.name + '!', 'success');
   } catch (e) {
@@ -85,6 +90,7 @@ async function doLogout() {
   try { await api('/api/login', 'POST', { username: currentUser.username, action: 'logout' }); } catch (e) { }
   currentUser = null;
   cache = {};
+  localStorage.removeItem('otcms_session');
   document.getElementById('app').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('login-pass').value = '';
@@ -810,8 +816,38 @@ document.getElementById('modal').addEventListener('click', e => { if (e.target =
 
 // ── INIT ──────────────────────────────────────────────────────
 if (typeof lucide !== 'undefined') lucide.createIcons();
-document.getElementById('sidebar-date').textContent = new Date().toLocaleDateString('en', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+
+// Live clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('sidebar-date').textContent =
+    now.toLocaleDateString('en', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) +
+    ' · ' + now.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
 document.getElementById('loading').style.display = 'none';
+
+// Auto-refresh dashboard data every 60 seconds
+setInterval(() => {
+  if (currentUser) {
+    invalidate('sales', 'products', 'expenses');
+    if (document.querySelector('.nav-item.active')?.dataset.view === 'dashboard') renderDashboard();
+  }
+}, 60000);
+
+// Restore session from localStorage
+const savedSession = localStorage.getItem('otcms_session');
+if (savedSession) {
+  try {
+    const user = JSON.parse(savedSession);
+    applyUser(user);
+    showView('dashboard');
+  } catch (e) {
+    localStorage.removeItem('otcms_session');
+  }
+}
 
 // Seed default staff + ensure sheet tabs exist, then check demo mode
 fetch('/api/init', { method: 'POST' })
