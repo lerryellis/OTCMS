@@ -10,7 +10,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 #login-screen::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:0}
 #login-screen .login-box{position:relative;z-index:1}
 .login-box{background:var(--white);border-radius:16px;padding:40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.login-logo{text-align:center;margin-bottom:24px}
+.login-logo{text-align:center;margin-bottom:24px;display:flex;flex-direction:column;align-items:center}
 .login-logo h1{color:var(--primary);font-size:28px;font-weight:700}
 .login-logo p{color:var(--text-muted);font-size:12px;margin-top:4px}
 .form-group{margin-bottom:16px}
@@ -36,7 +36,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;transition:.15s;font-size:13px;border-left:3px solid transparent}
 .nav-item:hover{background:rgba(255,255,255,.1)}
 .nav-item.active{background:rgba(255,255,255,.15);border-left-color:var(--accent)}
-.sidebar-logo{width:140px;height:auto;display:block;margin:0 auto 4px;filter:brightness(1.1)}
+.sidebar-logo{width:150px;height:auto;display:block;margin:0 auto 8px;filter:brightness(0) invert(1)}
 .nav-item .icon{font-size:16px;width:20px;text-align:center;display:flex;align-items:center;justify-content:center}
 .nav-item .icon svg{width:16px;height:16px;stroke-width:1.75}
 .sidebar-header h2 .brand-icon{width:22px;height:22px;stroke-width:2;vertical-align:middle;margin-right:6px}
