@@ -8,7 +8,11 @@ export default function Home() {
 
   return (
     <>
-      <div id="loading"><div className="spinner"></div><span>Loading OTCMS...</span></div>
+      <div id="loading">
+        <img src="/logo.png" alt="OverMed" />
+        <div className="spinner"></div>
+        <span className="load-label">Loading...</span>
+      </div>
       <div id="notif-container"></div>
 
       {/* LOGIN */}

@@ -126,7 +126,8 @@ async function showView(view) {
     customers: `<button class="btn btn-primary btn-sm" id="add-customer-btn">+ Add Customer</button>`,
   };
   document.getElementById('topbar-actions').innerHTML = actions[view] || '';
-  setContent('<div class="empty-state"><div class="icon">⏳</div><p>Loading...</p></div>');
+  const skeletonType = {dashboard:'dashboard',pos:'grid',inventory:'grid',expiry:'table',sales:'table',expenses:'table',purchases:'table',returns:'table',customers:'table',suppliers:'table',staff:'table',reports:'dashboard'}[view] || 'table';
+  showSkeleton(skeletonType);
 
   const btnMap = { 'add-product-btn': openAddProduct, 'add-supplier-btn': openAddSupplier, 'add-expense-btn': openAddExpense, 'add-purchase-btn': openAddPurchase, 'add-staff-btn': openAddStaff, 'add-customer-btn': openAddCustomer };
   Object.entries(btnMap).forEach(([id, fn]) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); });
@@ -137,6 +138,27 @@ async function showView(view) {
 }
 
 function setContent(html) { document.getElementById('content').innerHTML = html; }
+
+function skeletonCards(n = 4) {
+  return `<div class="stats-grid" style="margin-bottom:16px">${Array(n).fill(0).map(() =>
+    `<div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-value"></div><div class="skeleton skeleton-line" style="width:80%"></div></div>`
+  ).join('')}</div>`;
+}
+function skeletonTable(rows = 6) {
+  return `<div class="card">${Array(rows).fill(0).map(() =>
+    `<div class="skeleton skeleton-row"></div>`
+  ).join('')}</div>`;
+}
+function skeletonGrid(n = 8) {
+  return `<div class="skeleton-grid">${Array(n).fill(0).map(() =>
+    `<div class="skeleton skeleton-product"></div>`
+  ).join('')}</div>`;
+}
+function showSkeleton(type = 'table') {
+  if (type === 'dashboard') setContent(skeletonCards(4) + skeletonTable(4));
+  else if (type === 'grid') setContent(skeletonGrid(8));
+  else setContent(skeletonCards(2) + skeletonTable(5));
+}
 
 async function updateBadges() {
   try {
