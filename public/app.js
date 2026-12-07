@@ -370,7 +370,7 @@ async function completeSale() {
 
 function showReceiptModal(sale) {
   const lines = sale.items.map(i => (i.name.substring(0, 22) + '                      ').substring(0, 22) + String(i.qty).padStart(3) + '  x  ' + fmt(i.unit_price).padStart(10) + '  =  ' + fmt(i.subtotal).padStart(12)).join('\n');
-  openModal('Receipt — ' + sale.receipt_no, `<div class="receipt">OTCMS Pharmacy
+  const receiptHtml = `<div class="receipt" id="printable-receipt">OverMed Pharmacy
 ==================================================
 Receipt: ${sale.receipt_no}
 Date: ${sale.date}   Time: ${sale.time}
@@ -383,8 +383,47 @@ ${sale.discount > 0 ? 'Discount:                             -' + fmt(sale.disco
 TOTAL:                                 ${fmt(sale.total).padStart(10)}
 Payment: ${sale.payment.toUpperCase()}
 ==================================================
-Thank you for your purchase!</div>`, '<button class="btn btn-secondary" id="rcpt-close">Close</button>');
+Thank you for your purchase!</div>`;
+  openModal('Receipt — ' + sale.receipt_no, receiptHtml,
+    `<button class="btn btn-secondary" id="rcpt-close">Close</button>
+     <button class="btn btn-primary" id="rcpt-print"><i data-lucide="printer" style="width:14px;height:14px;vertical-align:middle;margin-right:4px"></i>Print Receipt</button>`
+  );
   document.getElementById('rcpt-close').addEventListener('click', closeModal);
+  document.getElementById('rcpt-print').addEventListener('click', () => printReceipt(sale));
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function printReceipt(sale) {
+  const lines = sale.items.map(i => `<tr><td>${i.name}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">${fmt(i.unit_price)}</td><td style="text-align:right">${fmt(i.subtotal)}</td></tr>`).join('');
+  const win = window.open('', '_blank', 'width=400,height=600');
+  win.document.write(`<!DOCTYPE html><html><head><title>Receipt ${sale.receipt_no}</title>
+  <style>
+    body{font-family:'Courier New',monospace;font-size:12px;margin:0;padding:16px;width:300px}
+    h2{text-align:center;font-size:16px;margin:0 0 4px}
+    .sub{text-align:center;font-size:11px;color:#555;margin-bottom:12px}
+    hr{border:none;border-top:1px dashed #000;margin:8px 0}
+    table{width:100%;border-collapse:collapse}
+    td{padding:3px 0;font-size:11px}
+    .totals td{font-size:12px}
+    .grand td{font-weight:bold;font-size:14px;border-top:1px solid #000;padding-top:4px}
+    .footer{text-align:center;margin-top:12px;font-size:11px}
+    @media print{body{margin:0;padding:8px}}
+  </style></head><body>
+  <h2>OverMed Pharmacy</h2>
+  <div class="sub">Receipt: ${sale.receipt_no}<br>${sale.date} ${sale.time}<br>Staff: ${sale.staff_name}</div>
+  <hr>
+  <table><thead><tr><td><b>Item</b></td><td style="text-align:center"><b>Qty</b></td><td style="text-align:right"><b>Price</b></td><td style="text-align:right"><b>Total</b></td></tr></thead>
+  <tbody>${lines}</tbody></table>
+  <hr>
+  <table class="totals">
+    <tr><td>Subtotal</td><td style="text-align:right">${fmt(sale.subtotal)}</td></tr>
+    ${sale.discount > 0 ? `<tr><td>Discount</td><td style="text-align:right">-${fmt(sale.discount)}</td></tr>` : ''}
+  </table>
+  <table class="grand"><tr><td>TOTAL</td><td style="text-align:right">${fmt(sale.total)}</td></tr></table>
+  <div class="footer">Payment: ${sale.payment.toUpperCase()}<br><br>Thank you for your purchase!<br>OverMed Pharmacy</div>
+  <script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();}<\/script>
+  </body></html>`);
+  win.document.close();
 }
 
 // ── INVENTORY ─────────────────────────────────────────────────
